@@ -25,6 +25,9 @@ impl std::fmt::Debug for Credentials {
 }
 
 pub fn config_dir() -> Option<PathBuf> {
+    // No vendor qualifier or organization: both are ignored on Linux (this
+    // always lands in ~/.config/nova), and leaving them empty keeps a place-
+    // holder path on macOS/Windows too instead of naming a real one.
     directories::ProjectDirs::from("", "", "nova").map(|d| d.config_dir().to_path_buf())
 }
 

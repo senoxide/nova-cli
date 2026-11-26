@@ -1,0 +1,48 @@
+[package]
+name = "nova-cli"
+version = "0.1.0"
+edition = "2024"
+description = "Client for the kurobako protocol — a rich terminal UI"
+license = "MIT"
+
+[[bin]]
+name = "nova"
+path = "src/main.rs"
+
+[dependencies]
+# Arg parsing. Derive gives a real --help for every subcommand, which is one of
+# the stated asks.
+clap = { version = "4", features = ["derive"] }
+
+# Arrow-key selection. inquire renders a proper interactive picker and works on
+# Windows without a Unix-only dependency (it sits on crossterm, not termios).
+inquire = "0.7"
+
+# Rich output: colours and spinners. Both are pure Rust and cross-platform.
+owo-colors = "4"
+indicatif = "0.17"
+
+# HTTP. ureq with rustls avoids OpenSSL entirely, which matters for the static
+# musl build and for a mingw Windows build with no system libraries.
+# `rustls-webpki-roots` bundles the Mozilla roots into the binary, so no system
+# trust store has to exist at run time.
+ureq = { version = "3", default-features = false, features = [
+    "rustls",
+    "json",
+] }
+webpki-roots = "1"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Config/state directory resolution that follows each platform's conventions.
+directories = "6"
+
+[target.'cfg(unix)'.dependencies]
+# Sets the token file to 0600. On Windows the file is already per-user.
+libc = "0.2"
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1

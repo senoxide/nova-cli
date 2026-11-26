@@ -1,0 +1,12 @@
+# Cross-compiling to Windows from Linux needs an explicit linker, because the
+# Rust toolchain ships rust-lld but not mingw-w64's Windows import libraries
+# (kernel32, ws2_32, …). This block only matters for that case; a build *on*
+# Windows uses the standard GNU toolchain and ignores it.
+#
+# To cross-build from Linux you must have mingw-w64 installed (e.g.
+# `dev-util/llvm-mingw64` on Gentoo, or `mingw-w64` elsewhere), then set the
+# linker below to the mingw compiler. Left commented out so a plain Linux build
+# is unaffected.
+#
+# [target.x86_64-pc-windows-gnu]
+# linker = "x86_64-w64-mingw32-gcc"

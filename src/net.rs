@@ -1,5 +1,8 @@
 use crate::api::Session;
 
+// The kurobako client listener. This names the server the build talks to, so
+// it is supplied at compile time with NOVA_API_BASE rather than committed as a
+// literal. The default is a placeholder that resolves nowhere.
 pub const API_BASE: &str = match option_env!("NOVA_API_BASE") {
     Some(v) => v,
     None => "https://api.example.com:8444",

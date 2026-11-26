@@ -5,7 +5,17 @@ use crate::api::Link;
 const TUN_NAME: &str = "singtun";
 pub const CLASH_ADDR: &str = "127.0.0.1:9090";
 
-const LOCAL_SUFFIXES: [&str; 4] = ["internal.example", ".lan", ".local", ".home.arpa"];
+// The tailnet's magic-DNS suffix, which must bypass the tunnel or NetBird and
+// the LAN break behind it. It names a private domain owned by whoever deploys
+// this, so it is a compile-time setting rather than a literal: set
+// NOVA_LOCAL_DOMAIN when building. The default is a placeholder that resolves
+// nowhere.
+const LOCAL_DOMAIN: &str = match option_env!("NOVA_LOCAL_DOMAIN") {
+    Some(v) => v,
+    None => "internal.example",
+};
+
+const LOCAL_SUFFIXES: [&str; 4] = [LOCAL_DOMAIN, ".lan", ".local", ".home.arpa"];
 
 pub fn render(links: &[Link], selected: Option<&str>) -> Value {
     let tags: Vec<String> = links.iter().map(Link::tag).collect();
@@ -268,7 +278,7 @@ mod tests {
             suffix_rule["domain_suffix"]
                 .as_array()
                 .unwrap()
-                .contains(&json!("internal.example"))
+                .contains(&json!(LOCAL_DOMAIN))
         );
         assert_eq!(cfg["dns"]["final"], "quad9");
     }

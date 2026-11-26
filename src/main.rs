@@ -354,10 +354,16 @@ fn require_login() -> Result<store::Credentials, Fail> {
 
 fn fetch_session(creds: &store::Credentials) -> Result<Fetched, Fail> {
     match net::fetch_configs(&creds.token) {
-        Ok(session) => Ok(Fetched {
-            session,
-            from_cache: false,
-        }),
+        Ok(session) => {
+            // Cache on every successful fetch, not only at login: a later run
+            // on a network that inspects HTTPS then has something to fall back
+            // to. A write failure is not fatal — the session in hand is good.
+            let _ = store::save_session(&session);
+            Ok(Fetched {
+                session,
+                from_cache: false,
+            })
+        }
         Err(e) => fallback_or_error(e, store::load_session()),
     }
 }
